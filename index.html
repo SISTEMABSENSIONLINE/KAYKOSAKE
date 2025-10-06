@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Absensi SMAN 1 Dramaga</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Playfair Display, Poppins, Quicksand -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Custom Styles -->
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+        .font-playfair {
+            font-family: 'Playfair Display', serif;
+        }
+        .font-quicksand {
+            font-family: 'Quicksand', sans-serif;
+        }
+        .hero-gradient-bg {
+             background: linear-gradient(120deg, rgba(251, 224, 255, 0.8) 0%, rgba(229, 219, 255, 0.8) 100%);
+        }
+        /* Custom Tailwind CSS component styles using @apply */
+        .btn-primary {
+            @apply bg-purple-600 text-white hover:bg-purple-700 transition-all duration-300;
+        }
+        .btn-secondary {
+            @apply bg-transparent border-2 border-pink-500 text-pink-600 hover:bg-pink-500 hover:text-white transition-all duration-300;
+        }
+        /* Hide scrollbar for Chrome, Safari and Opera */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        /* Hide scrollbar for IE, Edge and Firefox */
+        .no-scrollbar {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+        }
+        /* Basic modal transition */
+        .modal {
+            transition: opacity 0.25s ease;
+        }
+        /* Simple animation for error message */
+        .form-error {
+            animation: shake 0.5s ease-in-out;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        .btn-disabled {
+            @apply bg-gray-400 cursor-not-allowed hover:bg-gray-400;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <!-- Landing Page: Initially Visible -->
+    <div id="landing-page">
+        <!-- Header / Navbar -->
+        <header class="bg-white/80 backdrop-blur-sm sticky top-0 z-40 shadow-sm">
+            <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+                <a href="#" class="text-xl sm:text-2xl font-bold font-quicksand text-purple-600">
+                    ABSENSI <span class="text-pink-500">SMAN 1 DRAMAGA</span>
+                </a>
+                <div class="flex items-center space-x-3">
+                    <button id="login-guru-btn-nav" class="px-5 py-2 text-sm font-medium rounded-full btn-secondary hidden sm:block">Login Guru</button>
+                    <button id="login-siswa-btn-nav" class="px-5 py-2 text-sm font-medium rounded-full btn-primary">Login Siswa</button>
+                </div>
+            </nav>
+        </header>
+
+        <main>
+            <!-- Hero Section -->
+            <section id="home" class="hero-gradient-bg flex items-center justify-center" style="min-height: calc(100vh - 76px);">
+                <div class="container mx-auto px-6 text-center py-16 md:py-20">
+                    <div class="bg-white/60 backdrop-blur-md p-8 md:p-12 rounded-3xl shadow-lg max-w-4xl mx-auto">
+                        <h1 class="text-4xl md:text-6xl font-playfair font-bold text-gray-800 leading-tight">
+                            Absensi Cerdas, Sekolah Lebih Efisien
+                        </h1>
+                        <p class="mt-6 text-md md:text-lg text-gray-600 max-w-2xl mx-auto">
+                            Selamat datang di sistem absensi digital SMAN 1 Dramaga. Cepat, akurat, dan mudah digunakan oleh guru maupun siswa.
+                        </p>
+                        <div class="mt-10 flex flex-col sm:flex-row justify-center items-center gap-4">
+                            <button id="login-siswa-btn-hero" class="w-full sm:w-auto px-8 py-3 font-semibold rounded-full btn-primary shadow-lg">
+                                <i data-lucide="user-check" class="inline-block w-5 h-5 mr-2"></i> Masuk Sebagai Siswa
+                            </button>
+                            <button id="login-guru-btn-hero" class="w-full sm:w-auto px-8 py-3 font-semibold rounded-full btn-secondary">
+                                <i data-lucide="award" class="inline-block w-5 h-5 mr-2"></i> Masuk Sebagai Guru
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+        <!-- Footer -->
+        <footer class="bg-gray-800 text-white py-8">
+            <div class="container mx-auto px-6 text-center">
+                <p class="font-quicksand">&copy; 2025 Absensi SMAN 1 Dramaga. Semua Hak Cipta Dilindungi.</p>
+            </div>
+        </footer>
+    </div>
+    
+    <!-- Login Modals (Hidden by default) -->
+    <!-- Student Login Modal -->
+    <div id="siswa-login-modal" class="modal fixed inset-0 bg-black bg-opacity-50 z-50 flex justify-center items-center opacity-0 pointer-events-none">
+        <div class="bg-white w-11/12 md:max-w-md mx-auto rounded-xl shadow-lg p-8 transform transition-transform duration-300 scale-95">
+            <div class="flex justify-between items-center">
+                <h2 class="text-2xl font-bold font-quicksand">Login Siswa</h2>
+                <button id="close-siswa-modal" class="text-gray-500 hover:text-gray-800 text-3xl leading-none">&times;</button>
+            </div>
+            <form id="siswa-login-form" class="mt-6">
+                <div>
+                    <label for="nis" class="block text-sm font-medium text-gray-700">Username</label>
+                    <input type="text" id="nis" name="nis" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-purple-500 focus:border-purple-500" required>
+                </div>
+                <div class="mt-4">
+                    <label for="password-siswa" class="block text-sm font-medium text-gray-700">Password</label>
+                    <input type="password" id="password-siswa" name="password-siswa" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-purple-500 focus:border-purple-500" required>
+                </div>
+                 <p id="siswa-error-msg" class="text-red-500 text-sm mt-2 text-center hidden">Username atau password salah!</p>
+                <div class="mt-6">
+                    <button type="submit" class="w-full px-4 py-2 font-semibold rounded-lg btn-primary">Login</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <!-- Teacher Login Modal -->
+    <div id="guru-login-modal" class="modal fixed inset-0 bg-black bg-opacity-50 z-50 flex justify-center items-center opacity-0 pointer-events-none">
+        <div class="bg-white w-11/12 md:max-w-md mx-auto rounded-xl shadow-lg p-8 transform transition-transform duration-300 scale-95">
+             <div class="flex justify-between items-center">
+                <h2 class="text-2xl font-bold font-quicksand">Login Guru</h2>
+                <button id="close-guru-modal" class="text-gray-500 hover:text-gray-800 text-3xl leading-none">&times;</button>
+            </div>
+             <form id="guru-login-form" class="mt-6">
+                <div>
+                    <label for="email-guru" class="block text-sm font-medium text-gray-700">Username</label>
+                    <input type="text" id="email-guru" name="email-guru" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-pink-500 focus:border-pink-500" required>
+                </div>
+                <div class="mt-4">
+                    <label for="password-guru" class="block text-sm font-medium text-gray-700">Password</label>
+                    <input type="password" id="password-guru" name="password-guru" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-pink-500 focus:border-pink-500" required>
+                </div>
+                 <p id="guru-error-msg" class="text-red-500 text-sm mt-2 text-center hidden">Username atau password salah!</p>
+                <div class="mt-6">
+                    <button type="submit" class="w-full px-4 py-2 font-semibold rounded-lg btn-secondary">Login</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Dashboards (Hidden by default) -->
+    <!-- Student Dashboard -->
+    <div id="student-dashboard" class="hidden min-h-screen bg-gray-100 p-4 sm:p-8">
+        <div class="container mx-auto">
+             <div class="flex justify-between items-center mb-6">
+                <h1 class="text-2xl sm:text-3xl font-bold font-quicksand text-purple-600">Halaman Absensi Siswa</h1>
+                <button id="logout-student" class="px-4 py-2 text-sm font-medium rounded-full btn-secondary">Logout</button>
+            </div>
+            <div class="bg-white p-6 sm:p-8 rounded-lg shadow-md max-w-2xl mx-auto">
+                <form id="student-attendance-form">
+                    <div class="text-left mb-6 space-y-4">
+                        <div>
+                            <label for="student-name" class="block text-sm font-medium text-gray-700">Nama Lengkap</label>
+                            <input type="text" id="student-name" name="student-name" placeholder="Masukkan nama Anda" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-purple-500 focus:border-purple-500" required>
+                        </div>
+                        <div>
+                            <label for="student-class" class="block text-sm font-medium text-gray-700">Kelas</label>
+                            <select id="student-class" name="student-class" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-purple-500 focus:border-purple-500" required>
+                               <option value="" disabled selected>Pilih Kelas</option>
+                            </select>
+                        </div>
+                         <div>
+                            <label class="block text-sm font-medium text-gray-700">Keterangan</label>
+                            <div id="attendance-options" class="mt-2 flex flex-wrap gap-x-6 gap-y-2">
+                                <label class="inline-flex items-center"><input type="radio" name="status" value="Hadir" class="form-radio" required> <span class="ml-2">Hadir</span></label>
+                                <label class="inline-flex items-center"><input type="radio" name="status" value="Izin" class="form-radio"> <span class="ml-2">Izin</span></label>
+                                <label class="inline-flex items-center"><input type="radio" name="status" value="Dispen" class="form-radio"> <span class="ml-2">Dispen</span></label>
+                                <label class="inline-flex items-center"><input type="radio" name="status" value="Alpa" class="form-radio"> <span class="ml-2">Alpa</span></label>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="attendance-status-container" class="mb-6 h-10">
+                        <!-- Status message will be injected here by JS -->
+                    </div>
+                    <button id="submit-attendance-btn" type="submit" class="w-full sm:w-auto px-8 py-3 font-semibold rounded-full btn-primary shadow-lg flex items-center justify-center mx-auto">
+                        <i data-lucide="send" class="w-5 h-5 mr-2"></i> Kirim Absensi
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- Teacher Dashboard -->
+    <div id="teacher-dashboard" class="hidden min-h-screen bg-gray-100 p-4 sm:p-8">
+         <div class="container mx-auto">
+             <div class="flex justify-between items-center mb-6 flex-wrap gap-4">
+                <h1 class="text-2xl sm:text-3xl font-bold font-quicksand text-pink-500">Dashboard Guru</h1>
+                <button id="logout-teacher" class="px-4 py-2 text-sm font-medium rounded-full btn-secondary">Logout</button>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Teacher Info & Form -->
+                <div class="lg:col-span-1 bg-white p-6 rounded-lg shadow-md self-start">
+                    <div class="space-y-4 mb-4">
+                        <div>
+                            <label for="teacher-name" class="block text-sm font-medium text-gray-700">Nama Guru</label>
+                            <input type="text" id="teacher-name" placeholder="Masukkan nama Anda" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-pink-500 focus:border-pink-500">
+                        </div>
+                        <div>
+                            <label for="teacher-class-select" class="block text-sm font-medium text-gray-700">Wali Kelas</label>
+                             <select id="teacher-class-select" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-pink-500 focus:border-pink-500" required>
+                               <option value="" disabled selected>Pilih Wali Kelas</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button id="submit-teacher-info-btn" class="w-full mt-4 px-4 py-2 font-semibold rounded-lg btn-secondary">Tampilkan Absensi</button>
+                </div>
+
+                <!-- Student Attendance List (Initially Hidden) -->
+                 <div id="attendance-list-container" class="lg:col-span-2 bg-white p-6 rounded-lg shadow-md hidden">
+                    <div class="flex justify-between items-center mb-4 flex-wrap gap-4">
+                         <h3 class="font-bold text-lg">Rekap Absensi Hari Ini</h3>
+                         <div>
+                            <label for="class-filter" class="sr-only">Filter Kelas</label>
+                            <select id="class-filter" class="block w-full sm:w-auto px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-pink-500 focus:border-pink-500">
+                                <option value="semua">Semua Kelas</option>
+                            </select>
+                         </div>
+                    </div>
+                    <div class="overflow-auto max-h-[500px]">
+                        <table class="w-full text-left min-w-[500px]">
+                            <thead class="bg-gray-100 sticky top-0">
+                                <tr>
+                                    <th class="p-3">Nama</th>
+                                    <th class="p-3">Kelas</th>
+                                    <th class="p-3">Status</th>
+                                    <th class="p-3 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="attendance-table-body">
+                                <!-- Rows will be dynamically inserted here -->
+                                 <tr id="no-data-row">
+                                    <td colspan="4" class="text-center p-6 text-gray-500">Belum ada data absensi yang masuk.</td>
+                                 </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        // Immediately replace icons
+        lucide.createIcons();
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Elements ---
+            const landingPage = document.getElementById('landing-page');
+            const siswaModal = document.getElementById('siswa-login-modal');
+            const guruModal = document.getElementById('guru-login-modal');
+            const loginSiswaNav = document.getElementById('login-siswa-btn-nav');
+            const loginSiswaHero = document.getElementById('login-siswa-btn-hero');
+            const loginGuruNav = document.getElementById('login-guru-btn-nav');
+            const loginGuruHero = document.getElementById('login-guru-btn-hero');
+            const closeSiswaModal = document.getElementById('close-siswa-modal');
+            const closeGuruModal = document.getElementById('close-guru-modal');
+            const siswaLoginForm = document.getElementById('siswa-login-form');
+            const nisInput = document.getElementById('nis');
+            const passwordSiswaInput = document.getElementById('password-siswa');
+            const siswaErrorMsg = document.getElementById('siswa-error-msg');
+            const guruLoginForm = document.getElementById('guru-login-form');
+            const emailGuruInput = document.getElementById('email-guru');
+            const passwordGuruInput = document.getElementById('password-guru');
+            const guruErrorMsg = document.getElementById('guru-error-msg');
+            const studentDashboard = document.getElementById('student-dashboard');
+            const teacherDashboard = document.getElementById('teacher-dashboard');
+            const logoutStudentBtn = document.getElementById('logout-student');
+            const logoutTeacherBtn = document.getElementById('logout-teacher');
+            const studentAttendanceForm = document.getElementById('student-attendance-form');
+            const attendanceStatusContainer = document.getElementById('attendance-status-container');
+            const attendanceTableBody = document.getElementById('attendance-table-body');
+            const studentNameInput = document.getElementById('student-name');
+            const studentClassSelect = document.getElementById('student-class');
+            const classFilterSelect = document.getElementById('class-filter');
+            const noDataRow = document.getElementById('no-data-row');
+            // Teacher Dashboard elements
+            const teacherNameInput = document.getElementById('teacher-name');
+            const teacherClassSelect = document.getElementById('teacher-class-select');
+            const submitTeacherInfoBtn = document.getElementById('submit-teacher-info-btn');
+            const attendanceListContainer = document.getElementById('attendance-list-container');
+
+
+            // --- State (Simulated Database) ---
+            let attendanceData = [];
+            let studentIdCounter = 0;
+
+            // --- Functions ---
+            const populateClasses = (selectElement) => {
+                // Clear existing options except the first one if it's a placeholder
+                while (selectElement.options.length > 1) {
+                    selectElement.remove(1);
+                }
+
+                const grades = [10, 11, 12];
+                const classes = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L'];
+                
+                grades.forEach(grade => {
+                    classes.forEach(cls => {
+                        const option = document.createElement('option');
+                        const className = `${grade}-${cls}`;
+                        option.value = className;
+                        option.textContent = className;
+                        selectElement.appendChild(option);
+                    });
+                });
+            };
+            
+            const openModal = (modal) => {
+                modal.classList.remove('opacity-0', 'pointer-events-none');
+                modal.querySelector('div').classList.remove('scale-95');
+                document.body.style.overflow = 'hidden';
+            };
+
+            const closeModal = (modal) => {
+                modal.classList.add('opacity-0', 'pointer-events-none');
+                modal.querySelector('div').classList.add('scale-95');
+                 document.body.style.overflow = 'auto';
+            };
+            
+            const showDashboard = (dashboard) => {
+                landingPage.classList.add('hidden');
+                dashboard.classList.remove('hidden');
+                window.scrollTo(0, 0);
+            };
+            
+            const resetStudentDashboard = () => {
+                studentAttendanceForm.reset();
+                attendanceStatusContainer.innerHTML = '';
+                const formElements = studentAttendanceForm.elements;
+                for (let i = 0; i < formElements.length; i++) {
+                    formElements[i].disabled = false;
+                }
+            };
+
+            const resetTeacherDashboard = () => {
+                teacherNameInput.value = '';
+                teacherNameInput.disabled = false;
+                teacherClassSelect.value = '';
+                teacherClassSelect.disabled = false;
+                submitTeacherInfoBtn.disabled = false;
+                attendanceListContainer.classList.add('hidden');
+            };
+            
+            const logout = () => {
+                studentDashboard.classList.add('hidden');
+                teacherDashboard.classList.add('hidden');
+                landingPage.classList.remove('hidden');
+                resetStudentDashboard();
+                resetTeacherDashboard();
+            };
+
+            const showLoginError = (form, errorMsg) => {
+                errorMsg.classList.remove('hidden');
+                form.classList.add('form-error');
+                setTimeout(() => form.classList.remove('form-error'), 500);
+            };
+
+            const hideLoginError = (errorMsg) => errorMsg.classList.add('hidden');
+            
+            const renderTeacherTable = () => {
+                const filter = classFilterSelect.value;
+                attendanceTableBody.innerHTML = ''; // Clear table
+                
+                const filteredData = attendanceData.filter(d => filter === 'semua' || d.studentClass === filter);
+                
+                if (filteredData.length === 0) {
+                    attendanceTableBody.appendChild(noDataRow);
+                    return;
+                }
+
+                filteredData.forEach(data => {
+                    const newRow = document.createElement('tr');
+                    newRow.classList.add('border-b');
+                    newRow.dataset.id = data.id;
+
+                    let statusHTML = '';
+                    let actionHTML = '<span class="text-xs text-gray-400">Tercatat</span>';
+
+                    switch (data.status) {
+                        case 'Hadir':
+                            statusHTML = `<span class="font-semibold text-green-600">Hadir</span>`;
+                            break;
+                        case 'Alpa':
+                            statusHTML = `<span class="font-semibold text-red-600">Alpa</span>`;
+                            break;
+                        case 'Izin':
+                        case 'Dispen':
+                            if (data.approved === true) {
+                                statusHTML = `<span class="font-semibold text-green-600">${data.status} Disetujui</span>`;
+                            } else if (data.approved === false) {
+                                statusHTML = `<span class="font-semibold text-red-600">${data.status} Ditolak</span>`;
+                            } else {
+                                statusHTML = `<span class="font-semibold text-purple-600">Menunggu Persetujuan (${data.status})</span>`;
+                                actionHTML = `
+                                    <div class="text-center space-x-2">
+                                        <button class="approve-btn text-xs bg-green-500 text-white px-2 py-1 rounded hover:bg-green-600">Izinkan</button>
+                                        <button class="deny-btn text-xs bg-red-500 text-white px-2 py-1 rounded hover:bg-red-600">Tidak Izinkan</button>
+                                    </div>`;
+                            }
+                            break;
+                    }
+                    
+                    newRow.innerHTML = `
+                        <td class="p-3">${data.name}</td>
+                        <td class="p-3">${data.studentClass}</td>
+                        <td class="p-3 status-cell">${statusHTML}</td>
+                        <td class="p-3 action-cell">${actionHTML}</td>
+                    `;
+                    attendanceTableBody.appendChild(newRow);
+                });
+            };
+
+            const handleStudentFormSubmit = (e) => {
+                e.preventDefault();
+                const formData = new FormData(e.target);
+                const name = formData.get('student-name');
+                const studentClass = formData.get('student-class');
+                const status = formData.get('status');
+
+                if (!name || !studentClass || !status) {
+                    attendanceStatusContainer.innerHTML = `<p class="text-red-600 bg-red-100 px-4 py-2 rounded-full font-semibold">Harap lengkapi semua data!</p>`;
+                    return;
+                }
+
+                // Add to our simulated database
+                const newEntry = {
+                    id: studentIdCounter++,
+                    name: name,
+                    studentClass: studentClass,
+                    status: status,
+                    approved: (status === 'Izin' || status === 'Dispen') ? null : true // null means needs approval
+                };
+                attendanceData.push(newEntry);
+                
+                // Update teacher's view
+                renderTeacherTable();
+
+                // Give feedback to student
+                attendanceStatusContainer.innerHTML = `<p class="text-green-600 bg-green-100 px-4 py-2 rounded-full font-semibold">Absensi Anda berhasil dikirim!</p>`;
+
+                // Disable form
+                const formElements = e.target.elements;
+                for (let i = 0; i < formElements.length; i++) {
+                    formElements[i].disabled = true;
+                }
+            };
+
+            const handleTeacherAction = (e) => {
+                const target = e.target;
+                if (!target.matches('.approve-btn, .deny-btn')) return;
+
+                const row = target.closest('tr');
+                const id = parseInt(row.dataset.id, 10);
+                
+                const dataEntry = attendanceData.find(d => d.id === id);
+                if (!dataEntry) return;
+                
+                if (target.matches('.approve-btn')) {
+                    dataEntry.approved = true;
+                } else if (target.matches('.deny-btn')) {
+                    dataEntry.approved = false;
+                }
+                
+                // Re-render the table to show the change
+                renderTeacherTable();
+            };
+
+            const handleTeacherInfoSubmit = () => {
+                const teacherName = teacherNameInput.value;
+                const teacherClass = teacherClassSelect.value;
+
+                if (teacherName && teacherClass) {
+                    attendanceListContainer.classList.remove('hidden');
+                    teacherNameInput.disabled = true;
+                    teacherClassSelect.disabled = true;
+                    submitTeacherInfoBtn.disabled = true;
+                    renderTeacherTable(); // Render table for the first time
+                } else {
+                    alert('Harap isi nama guru dan pilih wali kelas terlebih dahulu.');
+                }
+            };
+
+            // --- Event Listeners & Initializers ---
+            populateClasses(studentClassSelect);
+            populateClasses(classFilterSelect);
+            populateClasses(teacherClassSelect);
+            
+            loginSiswaNav.addEventListener('click', () => openModal(siswaModal));
+            loginSiswaHero.addEventListener('click', () => openModal(siswaModal));
+            loginGuruNav.addEventListener('click', () => openModal(guruModal));
+            loginGuruHero.addEventListener('click', () => openModal(guruModal));
+
+            closeSiswaModal.addEventListener('click', () => closeModal(siswaModal));
+            closeGuruModal.addEventListener('click', () => closeModal(guruModal));
+            
+            siswaModal.addEventListener('click', (e) => { if (e.target === siswaModal) closeModal(siswaModal); });
+            guruModal.addEventListener('click', (e) => { if (e.target === guruModal) closeModal(guruModal); });
+            
+            siswaLoginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (nisInput.value === 'siswasman1dramaga' && passwordSiswaInput.value === '123') {
+                    hideLoginError(siswaErrorMsg);
+                    closeModal(siswaModal);
+                    showDashboard(studentDashboard);
+                    siswaLoginForm.reset();
+                } else {
+                    showLoginError(siswaLoginForm, siswaErrorMsg);
+                }
+            });
+
+            guruLoginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (emailGuruInput.value === 'gurusman1dramaga' && passwordGuruInput.value === '123') {
+                    hideLoginError(guruErrorMsg);
+                    closeModal(guruModal);
+                    showDashboard(teacherDashboard);
+                    guruLoginForm.reset();
+                } else {
+                    showLoginError(guruLoginForm, guruErrorMsg);
+                }
+            });
+
+            logoutStudentBtn.addEventListener('click', logout);
+            logoutTeacherBtn.addEventListener('click', logout);
+            studentAttendanceForm.addEventListener('submit', handleStudentFormSubmit);
+            attendanceTableBody.addEventListener('click', handleTeacherAction);
+            classFilterSelect.addEventListener('change', renderTeacherTable);
+            submitTeacherInfoBtn.addEventListener('click', handleTeacherInfoSubmit);
+        });
+    </script>
+
+</body>
+</html>
+
